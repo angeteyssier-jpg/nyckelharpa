@@ -38,8 +38,11 @@ button{font:inherit;color:inherit}
 #app{position:fixed;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:radial-gradient(130% 90% at 25% 0%,#2b2017 0%,var(--bg) 60%)}
 #root.r90 #app{padding:0 env(safe-area-inset-bottom) 0 env(safe-area-inset-top)}
 #root.rm90 #app{padding:0 env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-#bar{flex:none;height:48px;display:flex;align-items:center;gap:6px;padding:0 8px 0 12px;border-bottom:1px solid #2a2019}
-#readout{flex:1;color:var(--mut);font-size:18px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* barre en bas par défaut (les doigts de la main gauche montent moins jusque-là) ; en haut au choix */
+#bar{flex:none;order:2;height:46px;display:flex;align-items:center;gap:6px;padding:0 8px 0 12px;border-top:1px solid #2a2019}
+#app.top #bar{order:0;border-top:0;border-bottom:1px solid #2a2019}
+#main{order:1}
+#readout{flex:1 1 0;min-width:70px;color:var(--mut);font-size:18px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #readout b{color:var(--txt);font-weight:700;margin-right:.35em}
 #readout.play{color:#ff8a98;font-size:21px;font-weight:700}
 .ib{flex:none;width:42px;height:42px;padding:0;border-radius:50%;border:1px solid var(--edge);background:rgba(42,32,25,.9);display:grid;place-items:center;cursor:pointer}
@@ -59,8 +62,8 @@ button{font:inherit;color:inherit}
 #scroller::-webkit-scrollbar{display:none}
 #board{position:relative;touch-action:none}
 .plate{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
-#rail{flex:none;height:28px;position:relative;touch-action:none;background:linear-gradient(180deg,#1a130f,#140f0c);border-top:1px solid #2a2019;cursor:grab}
-#thumb{position:absolute;top:5px;bottom:5px;left:0;min-width:44px;border-radius:12px;background:linear-gradient(180deg,#3d3028,#4d3d32);border:1px solid #6a5444;display:grid;place-items:center}
+#rail{flex:1.8 1 0;height:34px;position:relative;touch-action:none;background:linear-gradient(180deg,#140f0c,#1a130f);border:1px solid #3a2d23;border-radius:17px;cursor:grab}
+#thumb{position:absolute;top:3px;bottom:3px;left:0;min-width:44px;border-radius:14px;background:linear-gradient(180deg,#3d3028,#4d3d32);border:1px solid #6a5444;display:grid;place-items:center}
 #thumb::after{content:"";width:12px;height:12px;background:repeating-linear-gradient(90deg,#b09c86 0 2px,transparent 2px 5px);opacity:.8}
 #thumb.on{background:linear-gradient(180deg,#8d0b20,var(--red))}
 #col{flex:none;position:relative;touch-action:none;background:linear-gradient(90deg,#1c1510,#251b15);border-left:1px solid #3a2d23}
@@ -88,6 +91,7 @@ button{font:inherit;color:inherit}
 <main id="app">
  <header id="bar">
   <div id="readout"></div>
+  <div id="rail" aria-label="Ascenseur : glisser pour faire défiler le clavier" hidden><div id="thumb"></div></div>
   <button class="ib" id="loopb" aria-label="Enregistrer une boucle"></button>
   <button class="ib" id="playb" aria-label="Lire la boucle"></button>
   <button class="ib" id="menub" aria-label="Menu : boucle et réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
@@ -98,7 +102,6 @@ button{font:inherit;color:inherit}
  <div id="main">
   <div id="left">
    <div id="scroller"><div id="board" aria-label="Clavier de la nyckelharpa : main gauche"><svg class="plate" aria-hidden="true"></svg></div></div>
-   <div id="rail" aria-label="Ascenseur : glisser pour faire défiler le clavier" hidden><div id="thumb"></div></div>
   </div>
   <div id="col" aria-label="Cordes à vide : main droite"><svg class="plate" aria-hidden="true"></svg></div>
  </div>
@@ -116,7 +119,7 @@ button{font:inherit;color:inherit}
 <div id="start">
  <div class="card">
   <h1>Nyckelharpa CGDA</h1>
-  <p>Téléphone posé en paysage, graves à gauche. Quatre rangées de touches alignées sur la butée : Do (12), Sol (16), Ré (16), La (23). À droite, les 4 cordes à vide. Plusieurs doigts à la fois.</p>
+  <p>Téléphone en paysage, graves à gauche. Quatre rangées de touches alignées sur la butée : Do (12), Sol (16), Ré (16), La (23). À droite, les 4 cordes à vide. Plusieurs doigts à la fois. Le bouton ci-dessous passe en plein écran et bloque la rotation.</p>
   <button id="go">Toucher pour jouer</button>
   <button class="inst" id="inst" hidden>Installer sur l'écran d'accueil</button>
  </div>
@@ -180,7 +183,7 @@ input[type=text]:focus-visible,input[type=number]:focus-visible{outline:2px soli
   <div class="row"><span>Symétries</span><div class="seg"><button data-t="hb">Haut ↕ bas</button><button data-t="gd">Gauche ↔ droite</button></div></div>
   <p class="hint" id="layhint"></p>
   <div class="row"><span>Taille des touches <output id="sizev"></output></span><input type="range" id="size" min="100" max="300" step="10" aria-label="Taille des touches"></div>
-  <p class="hint">100 % : les 23 touches de la rangée de La tiennent dans la largeur. Au-delà, fais défiler avec l'ascenseur du bas.</p>
+  <p class="hint">100 % : les 23 touches de la rangée de La tiennent dans la largeur ; au-delà, fais défiler avec l'ascenseur de la barre. Le maximum dépend de la hauteur de l'écran, car les 4 rangées restent toujours visibles : en plein écran, les touches peuvent être plus grandes.</p>
   <div class="row"><span>Écart des rangées <output id="rgv"></output></span><input type="range" id="rg" min="50" max="100" step="5" aria-label="Écart entre les rangées"></div>
   <p class="hint">Espace entre les rangées, selon l'écart de tes doigts. 100 % : les 4 rangées occupent toute la hauteur.</p>
   <div class="row"><span>Noms</span><div class="seg"><div class="seg" data-k="nm" style="flex:1 1 100%"><button data-v="abc">C D E</button><button data-v="lat">Do Ré Mi</button><button data-v="num">N° de touche</button></div><button data-t="deg" style="flex:1 1 100%">Degrés (1, 2, 3⁻…)</button></div></div>
@@ -196,6 +199,11 @@ input[type=text]:focus-visible,input[type=number]:focus-visible{outline:2px soli
   <p class="hint">Les 12 cordes sympathiques (Sol à Fa♯) résonnent avec la note jouée et prolongent le son après l'arrêt.</p>
   <div class="row"><span>Volume</span><input type="range" id="vol" min="0" max="1" step="0.05" aria-label="Volume"></div>
   <h4>Écran</h4>
+  <div class="row"><span>Barre</span><div class="seg" data-k="bar"><button data-v="b">En bas</button><button data-v="h">En haut</button></div></div>
+  <div class="row"><span>Rotation</span><div class="seg" data-k="orl"><button data-v="1">Bloquée</button><button data-v="0">Libre</button></div></div>
+  <p class="hint" id="orhint">Bloquée : l'écran garde le sens qu'il avait au départ, même quand tu bascules le téléphone. Ça marche en plein écran et dans l'appli installée ; ailleurs, coupe la rotation automatique du téléphone.</p>
+  <div class="acts"><button id="turn">Retourner de 180°</button></div>
+  <p class="hint" id="ormsg" style="color:var(--amber)"></p>
   <div class="row"><span>Resté en portrait</span><div class="seg" data-k="rot"><button data-v="90">Tourner ↻</button><button data-v="-90">Tourner ↺</button></div></div>
   <p class="hint">Si l'écran ne bascule pas tout seul (téléphone posé à plat, rotation automatique coupée), le clavier est tourné d'un quart de tour pour se lire en paysage. Choisis le sens qui te convient.</p>
   <div class="acts"><button id="fs">Plein écran</button><button id="stop">Tout couper</button></div>
@@ -225,7 +233,7 @@ const KEY=STR.map((st,s)=>{const a=[null];for(let k=1;k<=st.n;k++){const el=docu
 const BTN=STR.map(()=>{const el=document.createElement('div');el.className='sb';col.appendChild(el);return el;});
 
 /* ---------- Réglages ---------- */
-const DEF={jeu:'touche',hb:0,gd:0,size:1,rg:1,nm:'abc',deg:0,tim:'nyk',sym:1,oct:-2,vol:.8,nrep:8,rot:90};
+const DEF={jeu:'touche',hb:0,gd:0,size:1,rg:1,nm:'abc',deg:0,tim:'nyk',sym:1,oct:-2,vol:.8,nrep:8,rot:90,bar:'b',orl:1};
 const S={...DEF};
 const SKEY='nyckelharpa-v1';
 try{const o=JSON.parse(localStorage.getItem(SKEY)||'{}');for(const k in DEF)if(k in o&&typeof o[k]===typeof DEF[k])S[k]=o[k];}catch(e){}
@@ -248,30 +256,34 @@ function loc(el,e){const r=el.getBoundingClientRect(),x=e.clientX,y=e.clientY;re
 /* ---------- Géométrie : rangées horizontales, touches carrées alignées sur la butée ---------- */
 const main=$('main'),scroller=$('scroller'),rail=$('rail'),thumb=$('thumb'),readout=$('readout');
 const plate=board.querySelector('.plate'),cplate=col.querySelector('.plate');
-const KD=.86,M=8,NUT=9,NG=7;   /* touche = 0,86 × l'écart entre deux touches ; butée de 9 px */
-const G={u:30,D:26,rs:60,top:0,x1:0,BW:0,H:0,colW:80,sb:60,f:S.gd?1:0};
+const KD=.86,M=8,MV=4,NUT=9,NG=7;   /* touche = 0,86 × l'écart entre deux touches ; butée de 9 px */
+const G={u:30,D:26,rs:60,top:0,x1:0,BW:0,H:0,colW:80,sb:60,f:S.gd?1:0,smax:3};
 let SL=[[],[],[],[]];
 const rowOf=s=>S.hb?3-s:s;           /* rangée 0 en haut : Do en haut, La en bas */
 const sOfRow=i=>S.hb?3-i:i;
 const yRow=s=>G.top+G.rs*(rowOf(s)+.5);
 const xRaw=k=>G.x1+(k-1)*G.u;
 const xKey=k=>S.gd?G.BW-xRaw(k):xRaw(k);
+function sizeUI(){   /* le curseur s'arrête au vrai maximum de cet écran */
+ const mx=Math.max(110,Math.ceil(G.smax*10)*10),eff=Math.min(S.size,G.smax);
+ size.max=mx;size.value=Math.min(Math.round(S.size*100),mx);
+ $('sizev').textContent=Math.round(eff*100)+' %'+(S.size>=G.smax-.005?' (max.)':'');
+}
 function layout(){
+ $('app').classList.toggle('top',S.bar==='h');
  const Hm=main.clientHeight,Wm=main.clientWidth;if(!Hm||!Wm)return;
  main.classList.toggle('g',!!S.gd);
- G.sb=Math.round(Math.min((Hm-2*M)/4*S.rg*.84,110,Wm*.16));G.colW=G.sb+20;col.style.width=G.colW+'px';
- let Wl=0;
- for(let pass=0;pass<3;pass++){
-  Wl=scroller.clientWidth;G.H=scroller.clientHeight;
-  G.rs=(G.H-2*M)/4*S.rg;G.top=(G.H-4*G.rs)/2;
-  let u=(Wl-2*M-NUT-NG)/(NMAX-1+KD)*S.size;
-  u=Math.min(u,G.rs*.94/KD);
-  G.u=u;G.D=KD*u;G.x1=M+NUT+NG+G.D/2;
-  G.BW=Math.max(Wl,Math.ceil(G.x1+(NMAX-1)*u+G.D/2+M));
-  const need=G.BW>Wl+1;
-  if(need===!rail.hidden)break;
-  rail.hidden=!need;
- }
+ G.sb=Math.round(Math.min((Hm-2*MV)/4*S.rg*.84,120,Wm*.16));G.colW=G.sb+20;col.style.width=G.colW+'px';
+ const Wl=scroller.clientWidth;G.H=scroller.clientHeight;
+ G.rs=(G.H-2*MV)/4*S.rg;G.top=(G.H-4*G.rs)/2;
+ /* la taille va de « 23 touches dans la largeur » jusqu'à « touches aussi hautes que les rangées » */
+ const u100=(Wl-2*M-NUT-NG)/(NMAX-1+KD),umax=G.rs*.94/KD;
+ G.smax=Math.max(1,umax/u100);
+ const u=Math.min(u100*S.size,umax);
+ G.u=u;G.D=KD*u;G.x1=M+NUT+NG+G.D/2;
+ G.BW=Math.max(Wl,Math.ceil(G.x1+(NMAX-1)*u+G.D/2+M));
+ rail.hidden=!(G.BW>Wl+1);
+ sizeUI();
  board.style.width=G.BW+'px';board.style.height=G.H+'px';
  STR.forEach((st,s)=>{const y=yRow(s);for(let k=1;k<=st.n;k++){const e=KEY[s][k].style;e.width=e.height=G.D+'px';e.left=(xKey(k)-G.D/2)+'px';e.top=(y-G.D/2)+'px';}});
  const d=Math.min(G.sb,G.rs*.86);
@@ -658,7 +670,7 @@ $('savejson').addEventListener('click',()=>{
  msaved.textContent='« '+name+' » envoyé dans Téléchargements.';
 });
 /* Réglages : mis dans un fichier .json pour les reprendre sur un autre appareil */
-const RULES={jeu:['touche','archet'],nm:['abc','lat','num'],tim:['nyk','doux'],oct:[-2,-1,0],sym:[0,1],hb:[0,1],gd:[0,1],deg:[0,1],rot:[90,-90]};
+const RULES={jeu:['touche','archet'],nm:['abc','lat','num'],tim:['nyk','doux'],oct:[-2,-1,0],sym:[0,1],hb:[0,1],gd:[0,1],deg:[0,1],rot:[90,-90],bar:['b','h'],orl:[0,1]};
 const RANGE={size:[1,3],rg:[.5,1],vol:[0,1],nrep:[1,999]};
 function applySettings(o){
  let n=0;
@@ -729,15 +741,29 @@ instBtns.forEach(b=>b.addEventListener('click',async()=>{if(!bip)return;try{bip.
 instUI();
 const de=document.documentElement;
 const isFs=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
-function landscape(){try{const p=screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape');if(p&&p.catch)p.catch(()=>{});}catch(e){}}
+/* Rotation bloquée : l'écran garde le sens du paysage du moment, même quand on bascule le téléphone.
+   Libre : il reste en paysage mais se retourne avec le téléphone. Possible en plein écran ou dans l'appli installée. */
+const SO=screen.orientation;
+function lockOrient(flip){
+ if(!SO||!SO.lock)return Promise.reject(0);
+ let t=SO.type||'';
+ if(!t.startsWith('landscape'))t='landscape-primary';
+ if(flip)t=t==='landscape-primary'?'landscape-secondary':'landscape-primary';
+ try{return SO.lock(S.orl||flip?t:'landscape');}catch(e){return Promise.reject(e);}
+}
 function goFull(){
- const rf=de.requestFullscreen||de.webkitRequestFullscreen;if(!rf)return Promise.reject();
- const p=rf.call(de,{navigationUI:'hide'});
- return(p&&p.then?p:Promise.resolve()).then(landscape);
+ const rf=de.requestFullscreen||de.webkitRequestFullscreen;if(!rf)return Promise.reject(0);
+ try{const p=rf.call(de,{navigationUI:'hide'});return p&&p.then?p:Promise.resolve();}catch(e){return Promise.reject(e);}
 }
 $('go').addEventListener('click',()=>{
  initAudio();wake();started=true;lock();$('start').hidden=true;
- if(!standalone()&&!isFs())goFull().catch(()=>{});else landscape();
+ (standalone()||isFs()?Promise.resolve():goFull()).then(()=>lockOrient()).catch(()=>{});
+});
+const orMsg=t=>{$('ormsg').textContent=t;};
+const noLock='Ici le navigateur ne peut pas tenir le sens de l\'écran : passe en plein écran, ou coupe la rotation automatique du téléphone.';
+$('turn').addEventListener('click',()=>{
+ if(ROT){S.rot=-S.rot;save();applyRot();layout();sync();orMsg('Clavier retourné de 180°.');return;}   /* écran resté en portrait : on tourne le clavier dans l'autre sens */
+ lockOrient(true).then(()=>orMsg('Écran retourné de 180°.')).catch(()=>orMsg(noLock));
 });
 
 /* ---------- Barre et panneau de réglages ---------- */
@@ -747,8 +773,8 @@ function sync(){
  document.querySelectorAll('[data-t]').forEach(b=>{const on=!!S[b.dataset.t];b.classList.toggle('sel',on);b.setAttribute('aria-pressed',on);});
  $('flip').classList.toggle('sel',!!S.hb);
  vol.value=S.vol;
- const sz=Math.round(S.size*100),r=Math.round(S.rg*100);
- size.value=sz;$('sizev').textContent=sz+' %';rg.value=r;$('rgv').textContent=r+' %';
+ const r=Math.round(S.rg*100);
+ sizeUI();rg.value=r;$('rgv').textContent=r+' %';
 }
 function relayout(){releaseAll();layout();sync();}
 document.querySelectorAll('.seg[data-k]').forEach(g=>g.addEventListener('click',e=>{
@@ -757,15 +783,17 @@ document.querySelectorAll('.seg[data-k]').forEach(g=>g.addEventListener('click',
  if(S[k]===v)return;S[k]=v;save();
  if(k==='nm'){label();hint();}
  else if(k==='rot'){applyRot();layout();}
+ else if(k==='bar')layout();
+ else if(k==='orl')lockOrient().then(()=>orMsg(S.orl?'Rotation bloquée dans le sens actuel.':'Rotation libre (toujours en paysage).')).catch(()=>orMsg(noLock));
  else releaseAll();
  hint();show();sync();
 }));
 document.querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.t;S[k]=S[k]?0:1;save();if(k==='deg')tonic=null;if(k==='gd')G.f=1-G.f;relayout();show();}));
 $('flip').addEventListener('click',()=>{S.hb=S.hb?0:1;save();relayout();});
-size.addEventListener('input',()=>{S.size=(+size.value)/100;save();$('sizev').textContent=size.value+' %';releaseAll();layout();});
+size.addEventListener('input',()=>{const v=+size.value;S.size=v>=+size.max?3:v/100;save();releaseAll();layout();});   /* au bout du curseur : le maximum, quel que soit l'écran */
 rg.addEventListener('input',()=>{S.rg=(+rg.value)/100;save();$('rgv').textContent=rg.value+' %';releaseAll();layout();});
 vol.addEventListener('input',()=>{S.vol=+vol.value;save();if(A)A.master.gain.setTargetAtTime(S.vol,ctx.currentTime,.02);});
-$('gear').addEventListener('click',()=>{releaseAll();sync();sheet.hidden=false;});
+$('gear').addEventListener('click',()=>{releaseAll();sync();orMsg('');sheet.hidden=false;});
 /* en revenant au clavier avec les degrés : la prochaine note touchée sera la fondamentale */
 function closeSheet(){sheet.hidden=true;if(S.deg){tonic=null;label();show();}}
 $('close').addEventListener('click',closeSheet);
@@ -776,7 +804,7 @@ if(!(de.requestFullscreen||de.webkitRequestFullscreen))fs.hidden=true;
 fs.addEventListener('click',()=>{
  try{
   if(isFs())(document.exitFullscreen||document.webkitExitFullscreen).call(document);
-  else goFull().catch(()=>{fs.textContent='Plein écran indisponible ici';});
+  else goFull().then(()=>lockOrient().catch(()=>{}),()=>{fs.textContent='Plein écran indisponible ici';});
  }catch(e){fs.textContent='Plein écran indisponible ici';}
 });
 
