@@ -286,6 +286,8 @@ let SL=[[],[],[],[]];
 const rowOf=s=>S.hb?3-s:s;           /* rangée 0 en haut : Do en haut, La en bas */
 const sOfRow=i=>S.hb?3-i:i;
 const yRow=s=>G.top+G.rs*(rowOf(s)+.5);
+/* boutons des cordes à vide : ordre fixe, Do en bas et La en haut, ils ne suivent pas le ⇅ des rangées */
+const yBtn=s=>G.top+G.rs*(3-s+.5);
 const xRaw=k=>G.x1+(k-1)*G.u;
 const xKey=k=>S.gd?G.BW-xRaw(k):xRaw(k);
 function sizeUI(){   /* au-delà du maximum en hauteur, les touches s'élargissent */
@@ -311,7 +313,7 @@ function layout(){
  board.style.width=G.BW+'px';board.style.height=G.H+'px';
  STR.forEach((st,s)=>{const y=yRow(s);for(let k=1;k<=st.n;k++){const e=KEY[s][k].style;e.width=G.Dw+'px';e.height=G.D+'px';e.borderRadius=(G.D*.16)+'px';e.left=(xKey(k)-G.Dw/2)+'px';e.top=(y-G.D/2)+'px';}});
  const d=Math.min(G.sb,G.rs*.86);
- BTN.forEach((b,s)=>{const e=b.style;e.width=e.height=d+'px';e.left=((G.colW-d)/2)+'px';e.top=(yRow(s)-d/2)+'px';e.fontSize=(d*.42)+'px';});
+ BTN.forEach((b,s)=>{const e=b.style;e.width=e.height=d+'px';e.left=((G.colW-d)/2)+'px';e.top=(yBtn(s)-d/2)+'px';e.fontSize=(d*.42)+'px';});
  label();drawPlate();
  scroller.scrollLeft=G.f*(scroller.scrollWidth-scroller.clientWidth);
  syncThumb();hint();STR.forEach((_,s)=>paint(s));
@@ -328,7 +330,7 @@ function drawPlate(){
   '<rect x="'+nx+'" y="'+yt+'" width="'+NUT+'" height="'+(yb-yt)+'" rx="3" fill="#e9dcc0" stroke="#bfae8c"/>';
  plate.setAttribute('viewBox','0 0 '+G.BW+' '+G.H);plate.innerHTML=h;
  const CH=col.clientHeight||G.H;let c='';
- STR.forEach((st,s)=>{const y=yRow(s).toFixed(1);c+='<line class="str" data-s="'+s+'" x1="0" y1="'+y+'" x2="'+G.colW+'" y2="'+y+'" stroke-width="'+st.w+'"/>';});
+ if(S.hb)STR.forEach((st,s)=>{const y=yBtn(s).toFixed(1);c+='<line class="str" data-s="'+s+'" x1="0" y1="'+y+'" x2="'+G.colW+'" y2="'+y+'" stroke-width="'+st.w+'"/>';});
  cplate.setAttribute('viewBox','0 0 '+G.colW+' '+CH);cplate.innerHTML=c;
  SL=STR.map((_,s)=>[...document.querySelectorAll('.str[data-s="'+s+'"]')]);
 }
@@ -348,7 +350,7 @@ function label(){
 }
 function hint(){
  const n=s=>LAT[pcOf(s,0)]+' ('+ABC[pcOf(s,0)]+')';
- $('layhint').textContent='En haut : rangée de '+n(sOfRow(0))+' · en bas : rangée de '+n(sOfRow(3))+'. Le bouton ⇅ de la barre retourne haut et bas.';
+ $('layhint').textContent='En haut : rangée de '+n(sOfRow(0))+' · en bas : rangée de '+n(sOfRow(3))+'. Le bouton ⇅ de la barre retourne haut et bas ; les boutons des cordes à vide, eux, restent en place (Do en bas, La en haut).';
  $('octhint').textContent='Octave '+OCT(S.oct)+' : corde de La à '+Math.round(440*Math.pow(2,S.oct))+' Hz, Do grave à '+Math.round(130.81*Math.pow(2,S.oct))+' Hz. −2 = 2 octaves sous le violon ; 0 = hauteur réelle de la nyckelharpa CGDA.';
 }
 
@@ -501,6 +503,7 @@ function show(){
  readout.innerHTML=S.deg?'<b>Degrés</b> <span class="w">'+(tonic===null?'touche la fondamentale':'fondamentale')+'</span> <span>'+(tonic===null?'?':'1 = '+names()[tonic])+'</span>':
   '<b>CGDA</b> <span class="w">'+(S.jeu==='archet'?'archet':'touche seule')+' · octave</span> <span>'+OCT(S.oct)+'</span>';
 }
+function btnHit(y){const r=rowHit(y);return r<0?-1:3-rowOf(r);}   /* bande touchée → corde, ordre fixe Do en bas */
 function rowHit(y){
  let i=Math.floor((y-G.top)/G.rs);
  if(i<0)i=y>G.top-G.rs*.5?0:-1;
@@ -532,14 +535,14 @@ const keyEnd=e=>{if(!KP.has(e.pointerId))return;const old=KP.get(e.pointerId);KP
 /* main droite : les cordes à vide (ou l'archet) */
 col.addEventListener('pointerdown',e=>{
  e.preventDefault();if(!ctx)initAudio();wake();
- const s=rowHit(loc(col,e)[1]);
+ const s=btnHit(loc(col,e)[1]);
  BP.set(e.pointerId,s);if(s>=0)bowDown(s);
  try{col.setPointerCapture(e.pointerId);}catch(_){}
 });
 col.addEventListener('pointermove',e=>{
  if(!BP.has(e.pointerId))return;
  const y=loc(col,e)[1],old=BP.get(e.pointerId);
- const s=old>=0&&Math.abs(y-yRow(old))<G.rs*.6?old:rowHit(y);
+ const s=old>=0&&Math.abs(y-yBtn(old))<G.rs*.6?old:btnHit(y);
  if(s!==old){BP.set(e.pointerId,s);if(s>=0)bowDown(s);if(old>=0)bowUp(old);}
 });
 const bowEnd=e=>{if(!BP.has(e.pointerId))return;const old=BP.get(e.pointerId);BP.delete(e.pointerId);if(old>=0)bowUp(old);};
